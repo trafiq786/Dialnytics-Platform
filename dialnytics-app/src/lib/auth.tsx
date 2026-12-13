@@ -22,27 +22,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
 
   async function loadProfile(userId: string) {
-    const { data } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
-    setProfile((data as Profile) || null);
+    try {
+      const { data } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+      setProfile((data as Profile) || null);
+    } catch {
+      setProfile(null);
+    }
   }
 
   async function refresh() {
-    if (!isConfigured) { setLoading(false); return; }
-    const { data } = await supabase.auth.getSession();
-    setSession(data.session);
-    if (data.session?.user) await loadProfile(data.session.user.id);
-    setLoading(false);
+    try {
+      if (!isConfigured) return;
+      const { data } = await supabase.auth.getSession();
+      setSession(data.session);
+      if (data.session?.user) await loadProfile(data.session.user.id);
+    } catch {
+      /* never hang the app on an auth/profile error */
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
     refresh();
-    if (!isConfigured) return;
+    // watchdog: never stay on "Loading…" forever
+    const wd = setTimeout(() => setLoading(false), 8000);
+    if (!isConfigured) { clearTimeout(wd); return; }
     const { data: sub } = supabase.auth.onAuthStateChange(async (_e, s) => {
       setSession(s);
       if (s?.user) await loadProfile(s.user.id);
       else setProfile(null);
     });
-    return () => sub.subscription.unsubscribe();
+    return () => { clearTimeout(wd); sub.subscription.unsubscribe(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
