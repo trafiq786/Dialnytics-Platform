@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Logo from "../../components/Logo";
 import { useAuth } from "../../lib/auth";
 import Hero from "./Hero";
+import EyeIcon from "../../components/EyeIcon";
 
 export default function Login() {
   const { signIn, configured } = useAuth();
@@ -33,11 +34,14 @@ export default function Login() {
           {!configured && <div className="text-warn text-xs mb-3">Supabase isn't configured on this deploy yet.</div>}
           <label className="label">Email</label>
           <input className="input mb-4" type="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <div className="flex items-center justify-between">
-            <label className="label">Password</label>
-            <span className="text-accent text-xs cursor-pointer" onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</span>
+          <label className="label">Password</label>
+          <div className="relative">
+            <input className="input pr-11" type={show ? "text" : "password"} placeholder="••••••••" value={pw} onChange={(e) => setPw(e.target.value)} />
+            <button type="button" aria-label="Toggle password" onClick={() => setShow(!show)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-accent">
+              <EyeIcon off={!show} />
+            </button>
           </div>
-          <input className="input" type={show ? "text" : "password"} placeholder="••••••••" value={pw} onChange={(e) => setPw(e.target.value)} />
           {err && <div className="text-bad text-xs mt-2">{err}</div>}
           <button className="btn btn-primary w-full mt-5" disabled={busy}>{busy ? "Signing in…" : "Sign in →"}</button>
           <div className="text-center text-sm text-muted mt-4">

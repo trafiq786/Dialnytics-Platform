@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Hero from "./Hero";
 import { callFn } from "../../lib/api";
+import EyeIcon from "../../components/EyeIcon";
 
 export default function Signup() {
   const [f, setF] = useState({ business: "", name: "", email: "", phone: "", password: "" });
@@ -46,11 +47,14 @@ export default function Signup() {
               <input className="input mb-3" type="email" placeholder="owner@yourbusiness.com" value={f.email} onChange={up("email")} required />
               <label className="label">Phone number</label>
               <input className="input mb-3" placeholder="+92 300 1234567" value={f.phone} onChange={up("phone")} />
-              <div className="flex items-center justify-between">
-                <label className="label">Password</label>
-                <span className="text-accent text-xs cursor-pointer" onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</span>
+              <label className="label">Password</label>
+              <div className="relative">
+                <input className="input pr-11" type={show ? "text" : "password"} placeholder="At least 8 characters" value={f.password} onChange={up("password")} required minLength={8} />
+                <button type="button" aria-label="Toggle password" onClick={() => setShow(!show)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-accent">
+                  <EyeIcon off={!show} />
+                </button>
               </div>
-              <input className="input" type={show ? "text" : "password"} placeholder="At least 8 characters" value={f.password} onChange={up("password")} required minLength={8} />
               {err && <div className="text-bad text-xs mt-2">{err}</div>}
               <button className="btn btn-primary w-full mt-5" disabled={busy}>{busy ? "Creating…" : "Create account →"}</button>
               <div className="text-center text-[11.5px] text-muted2 mt-3">Your request goes to the Dialnytics team as a New Signup for approval.</div>

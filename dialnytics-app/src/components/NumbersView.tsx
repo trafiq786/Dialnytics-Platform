@@ -4,7 +4,7 @@ import { useRows } from "../lib/useRows";
 import { supabase, isConfigured } from "../lib/supabase";
 import { callFn } from "../lib/api";
 
-export default function NumbersView() {
+export default function NumbersView({ allowProvision = false }: { allowProvision?: boolean }) {
   const { rows, reload } = useRows<any>("numbers", { order: "created_at" });
   const [agents, setAgents] = useState<any[]>([]);
   const { toast, node } = useToast();
@@ -33,10 +33,12 @@ export default function NumbersView() {
     <>
       <PageHead title="Phone Numbers" sub={`${rows.length} numbers`}
         actions={
-          <div className="flex gap-2">
-            <button className="btn btn-ghost" onClick={() => setAddOpen(true)}>Add existing</button>
-            <button className="btn btn-primary" onClick={() => setBuyOpen(true)}>Buy number</button>
-          </div>
+          allowProvision ? (
+            <div className="flex gap-2">
+              <button className="btn btn-ghost" onClick={() => setAddOpen(true)}>Add existing</button>
+              <button className="btn btn-primary" onClick={() => setBuyOpen(true)}>Buy number</button>
+            </div>
+          ) : null
         } />
       <div className="card p-4">
         <Table head={["Number", "Type", "Country", "Assigned to", "Status"]}>
@@ -54,7 +56,7 @@ export default function NumbersView() {
               <td className="td"><Pill tone={n.status === "active" ? "g" : "b"}>{n.status || "available"}</Pill></td>
             </tr>
           ))}
-          {rows.length === 0 && <tr><td className="td text-muted2" colSpan={5}>No numbers yet. Buy one or add an existing Twilio number.</td></tr>}
+          {rows.length === 0 && <tr><td className="td text-muted2" colSpan={5}>{allowProvision ? "No numbers yet. Buy one or add an existing Twilio number." : "No numbers assigned to your account yet. Your provider will add them."}</td></tr>}
         </Table>
       </div>
       {buyOpen && <BuyModal onClose={() => setBuyOpen(false)} onDone={() => { setBuyOpen(false); reload(); }} toast={toast} />}

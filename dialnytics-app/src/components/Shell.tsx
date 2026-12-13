@@ -52,9 +52,10 @@ export default function Shell({ children }: { children: ReactNode }) {
   const group = navGroup(role);
   const items = NAV[group];
   const initials = (profile?.full_name || profile?.email || "U").slice(0, 2).toUpperCase();
+  const showDialer = role === "agent"; // only agents place calls
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[230px_1fr_340px] min-h-screen">
+    <div className={`grid grid-cols-1 min-h-screen ${showDialer ? "lg:grid-cols-[230px_1fr_340px]" : "lg:grid-cols-[230px_1fr]"}`}>
       {/* sidebar */}
       <aside className="bg-gradient-to-b from-panel2/50 to-bg border-r border-line p-4 lg:h-screen lg:sticky top-0 flex lg:flex-col gap-1 overflow-x-auto">
         <div className="px-2 pb-3.5"><Logo /></div>
@@ -80,12 +81,12 @@ export default function Shell({ children }: { children: ReactNode }) {
       {/* main */}
       <main className="p-6 min-w-0">
         {children}
-        <AIAssist />
+        {showDialer && <AIAssist />}
       </main>
 
-      {/* dialer dock */}
-      <DialerDock />
-      <IncomingCall />
+      {/* dialer dock — agents only */}
+      {showDialer && <DialerDock />}
+      {showDialer && <IncomingCall />}
     </div>
   );
 }
