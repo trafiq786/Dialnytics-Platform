@@ -8,6 +8,7 @@ import Signup from "./pages/auth/Signup";
 
 import AdminDashboard from "./pages/admin/Dashboard";
 import Customers from "./pages/admin/Customers";
+import CustomerDetail from "./pages/admin/CustomerDetail";
 import Signups from "./pages/admin/Signups";
 import Resellers from "./pages/admin/Resellers";
 import Carriers from "./pages/admin/Carriers";
@@ -61,6 +62,7 @@ export default function App() {
 
       <Route path="/admin" element={<Protected><AdminDashboard /></Protected>} />
       <Route path="/admin/customers" element={<Protected><Customers /></Protected>} />
+      <Route path="/admin/customers/:id" element={<Protected><CustomerDetail /></Protected>} />
       <Route path="/admin/signups" element={<Protected><Signups /></Protected>} />
       <Route path="/admin/resellers" element={<Protected><Resellers /></Protected>} />
       <Route path="/admin/carriers" element={<Protected><Carriers /></Protected>} />

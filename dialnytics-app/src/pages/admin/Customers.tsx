@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { PageHead, Table, Pill, Modal, useToast } from "../../components/ui";
 import { useRows } from "../../lib/useRows";
 import { supabase } from "../../lib/supabase";
@@ -6,6 +7,7 @@ import { callFn } from "../../lib/api";
 
 export default function Customers() {
   const { rows, reload } = useRows<any>("customers", { order: "created_at" });
+  const nav = useNavigate();
   const { toast, node } = useToast();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ name: "", email: "", plan: "Growth", seat_limit: 10, status: "active", makeOwner: true, password: "" });
@@ -37,18 +39,19 @@ export default function Customers() {
       <PageHead title="Customers" sub={`${rows.length} total`}
         actions={<button className="btn btn-primary" onClick={() => setOpen(true)}>+ Add customer</button>} />
       <div className="card p-4">
-        <Table head={["Business", "Email", "Plan", "Seats", "Status", "Payment"]}>
+        <Table head={["Business", "Email", "Plan", "Seats", "Status", "Payment", ""]}>
           {rows.map((c) => (
-            <tr key={c.id}>
+            <tr key={c.id} className="cursor-pointer hover:bg-panel2/40" onClick={() => nav(`/admin/customers/${c.id}`)}>
               <td className="td font-semibold">{c.name || "—"}</td>
               <td className="td text-muted">{c.email || "—"}</td>
               <td className="td">{c.plan || "—"}</td>
               <td className="td">{c.seat_limit ?? "—"}</td>
               <td className="td"><Pill tone={c.status === "active" ? "g" : c.status === "pending" ? "y" : "r"}>{c.status}</Pill></td>
               <td className="td text-muted">{c.payment_status || "—"}</td>
+              <td className="td text-accent text-xs">View →</td>
             </tr>
           ))}
-          {rows.length === 0 && <tr><td className="td text-muted2" colSpan={6}>No customers yet.</td></tr>}
+          {rows.length === 0 && <tr><td className="td text-muted2" colSpan={7}>No customers yet.</td></tr>}
         </Table>
       </div>
 
