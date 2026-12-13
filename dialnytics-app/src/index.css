@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(900px 600px at 12% 0%, rgba(47,116,255,.10), transparent 55%),
+    radial-gradient(800px 600px at 100% 100%, rgba(56,189,248,.08), transparent 55%),
+    #050a18;
+  color: #e9eff7;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+a { color: inherit; }
+
+/* scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(130,160,200,.18); border-radius: 8px; }
+
+@layer components {
+  .card { @apply bg-panel border border-line rounded-2xl shadow-[0_8px_26px_-14px_rgba(0,0,0,.55)]; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition; }
+  .btn-primary { @apply text-[#061018] bg-gradient-to-r from-[#5cc6ff] to-[#2f74ff] hover:brightness-105; }
+  .btn-ghost { @apply border border-line2 text-ink hover:border-accent; }
+  .btn-danger { @apply text-[#1b0606] bg-gradient-to-b from-[#e85d5d] to-[#cf4545]; }
+  .input { @apply w-full bg-bg border border-line rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent placeholder:text-muted2; }
+  .label { @apply block text-xs text-muted mb-1.5 font-medium; }
+  .pill { @apply inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-line2; }
+  .th { @apply text-left text-[10.5px] uppercase tracking-wider text-muted2 font-semibold px-3 pb-2.5; }
+  .td { @apply px-3 py-2.5 border-t border-line text-ink; }
+}

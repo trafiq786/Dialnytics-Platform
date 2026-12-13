@@ -1,0 +1,16 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+# API routes -> Netlify Functions
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+# SPA fallback (keep AFTER the /api rule so functions are not swallowed)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
