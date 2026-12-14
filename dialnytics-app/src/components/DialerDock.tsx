@@ -18,6 +18,7 @@ export default function DialerDock() {
   const [xfer, setXfer] = useState(false);
   const [xnum, setXnum] = useState("");
   const inCall = d.state === "in_call" || d.state === "connecting" || d.state === "ringing";
+  const connected = d.state === "in_call"; // controls + DTMF only once the call is live
 
   const status =
     d.state === "unconfigured" ? "Calling not set up yet"
@@ -56,7 +57,7 @@ export default function DialerDock() {
         <div className="grid grid-cols-3 gap-3 justify-items-center">
           {KEYS.map(([k, l]) => (
             <button key={k}
-              onClick={() => { if (inCall) d.dtmf(k); else d.press(k); }}
+              onClick={() => { if (connected) d.dtmf(k); else if (!inCall) d.press(k); }}
               className="w-[66px] h-[66px] rounded-full bg-gradient-to-b from-[#1a2740] to-[#141e33] border border-line2 flex flex-col items-center justify-center shadow-[0_3px_10px_-5px_rgba(0,0,0,.6)] active:scale-95 hover:border-accent transition">
               <div className="text-[23px] font-semibold leading-none">{k}</div>
               <div className="text-[8px] tracking-widest text-muted2 mt-0.5 h-2.5">{l}</div>
@@ -67,12 +68,11 @@ export default function DialerDock() {
 
       {inCall && (
         <div className="grid grid-cols-3 gap-2 mt-3">
-          <Ctl on={d.muted} onClick={d.toggleMute} label="Mute" />
-          <Ctl on={d.held} onClick={d.toggleHold} label="Hold" />
-          <Ctl on={xfer} onClick={() => setXfer(!xfer)} label="Transfer" />
-          <Ctl onClick={() => { const t = prompt("Add call to number:"); if (t) d.addCall(t); }} label="Add call" />
-          <Ctl on={d.recording} onClick={d.toggleRecord} label="Record" />
-          <Ctl onClick={() => {}} label="Keypad" />
+          <Ctl on={d.muted} onClick={d.toggleMute} label="Mute" disabled={!connected} />
+          <Ctl on={d.held} onClick={d.toggleHold} label="Hold" disabled={!connected} />
+          <Ctl on={d.recording} onClick={d.toggleRecord} label="Record" disabled={!connected} />
+          <Ctl on={xfer} onClick={() => setXfer(!xfer)} label="Transfer" disabled={!connected} />
+          <Ctl onClick={() => { const t = prompt("Add call to number:"); if (t) d.addCall(t); }} label="Add call" disabled={!connected} />
         </div>
       )}
 
@@ -104,11 +104,12 @@ export default function DialerDock() {
   );
 }
 
-function Ctl({ label, on, onClick }: { label: string; on?: boolean; onClick: () => void }) {
+function Ctl({ label, on, onClick, disabled }: { label: string; on?: boolean; onClick: () => void; disabled?: boolean }) {
   return (
-    <button onClick={onClick}
-      className={`rounded-xl py-2.5 text-[9.5px] flex flex-col items-center gap-1 border ${
-        on ? "text-accent border-accent bg-[rgba(56,189,248,.14)]" : "text-muted border-line hover:text-ink"
+    <button onClick={onClick} disabled={disabled}
+      className={`rounded-xl py-2.5 text-[9.5px] flex flex-col items-center gap-1 border transition ${
+        disabled ? "opacity-40 cursor-not-allowed text-muted2 border-line"
+        : on ? "text-accent border-accent bg-[rgba(56,189,248,.14)]" : "text-muted border-line hover:text-ink"
       }`}>
       <span className="text-base">●</span>{label}
     </button>

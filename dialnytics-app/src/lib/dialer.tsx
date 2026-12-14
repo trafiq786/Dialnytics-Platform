@@ -152,18 +152,22 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   }
   async function finalizeCall(s: CallState) {
     if (!isConfigured || !callRowId.current) return;
+    // Talk time only counts from when the call actually connected (in_call).
+    // A call that failed/ended before connecting has startedAt.current === 0 → duration 0.
+    const dur = s === "ended" && startedAt.current ? Math.max(0, Math.floor((Date.now() - startedAt.current) / 1000)) : 0;
     await supabase.from("calls").update({
       status: s === "ended" ? "completed" : "failed",
       ended_at: new Date().toISOString(),
-      duration_sec: Math.floor((Date.now() - startedAt.current) / 1000),
+      duration_sec: dur,
     }).eq("id", callRowId.current);
+    startedAt.current = 0; // reset so the next call can't reuse a stale start time
   }
 
   const api: DialerCtx = {
     ready, unconfiguredReason, state, number, setNumber, callerId, dockOpen, setDockOpen, incomingFrom,
     muted, held, recording, live, cues, sentiment, feedbackOpen, elapsed,
     press: (k) => setNumber((n) => n + k),
-    dtmf: (k) => sip.dtmf(k),
+    dtmf: (k) => { if (sip.state === "in_call") sip.dtmf(k); },
     backspace: () => setNumber((n) => n.slice(0, -1)),
     startCall: (to) => {
       const target = (to || number).trim();
