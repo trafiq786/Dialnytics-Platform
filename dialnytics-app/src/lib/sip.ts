@@ -135,16 +135,19 @@ class SipEngine {
     this.session = null;
   }
 
-  /** Place an outbound call. callerId is the agent's Twilio number (E.164). */
-  call(target: string, callerId?: string) {
+  /**
+   * Place an outbound call.
+   * The From/CLI stays the registered SIP user (e.g. "loki1"). ConnexCS then
+   * applies its own CLI rule (CLI: loki1 -> Rewrite CLI: your DID) — the DialSyx
+   * approach. So we do NOT override From or send a P-Asserted-Identity number;
+   * doing that made ConnexCS reject the call with "CLI Restriction in effect".
+   * callerId is kept only for the local call record / UI, not for SIP headers.
+   */
+  call(target: string, _callerId?: string) {
     if (!this.ua) { this.ev.onError?.("Not registered yet."); return; }
     const to = `sip:${target.replace(/[^\d+*#]/g, "")}@${this.domain}`;
-    const extraHeaders: string[] = [];
-    if (callerId) extraHeaders.push(`P-Asserted-Identity: <sip:${callerId}@${this.domain}>`);
     const session = this.ua.call(to, {
       mediaConstraints: { audio: true, video: false },
-      extraHeaders,
-      fromUserName: callerId || undefined,
     });
     this.session = session;
     this.bind(session);
